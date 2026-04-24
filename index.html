@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Un fetch</title>
+        <style>
+            @import url('https://fonts.googleapis.com/css2?family=Playwrite+DE+SAS:wght@100..400&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap');
+
+            *,
+            *::before,
+            *::after {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            :root {
+                --texto: #000;
+                --otrotexto: #1c335f;
+                --fondo: #eee;
+                --blanco: #fff;
+                --fuente: "Rubik", monospace;
+                --otrafuente: "Playwrite DE SAS", sans-serif;
+            }
+
+            body {
+                font-family: var(--fuente);
+                color: var(--texto);
+                background: var(--fondo);
+            }
+
+            #escondido {
+                display: none;
+            }
+
+            div.contenedor {
+                width: calc(100% - 2%);
+                max-width: 800px;
+                margin: 2% auto;
+                padding: 1%;
+                background: white;
+                box-shadow: 0 0 3px rgba(200, 200, 200, 0.5);
+                border-radius: 3px;
+            }
+
+            h1 {
+                font-family: var(--otrafuente);
+                text-align: center;
+                font-size: calc(1rem + 2vw + 2vh);
+                margin: 3vw auto;
+                line-height: 2vw;
+                color: var(--otrotexto);
+            }
+
+            ul {
+                list-style-position: inside;
+                list-style: none;
+                width: 100%;
+                margin: 1rem 0;
+                border-top: 1px solid silver;
+            }
+
+            ul li {
+                border-bottom: 1px solid silver;
+                padding: 0.5rem 0;
+            }
+
+            ul li:last-child {
+                border-bottom: 3px solid silver;
+            }
+
+            ul li a {
+                text-decoration: none;
+                color: var(--texto);
+                transition: all ease 0.5s;
+            }
+
+            ul li a:hover {
+                letter-spacing: 0.1rem;
+                transition: all ease 0.5s;
+            }
+
+            ul li a:nth-child(1) {
+                display: inline-block;
+                width: 50%;
+            }
+
+            ul li a[target="_blank"] {
+                margin-left: 1rem;
+            }
+
+            ul li svg,
+            ol li svg {
+                margin: 0.5 rem 0;
+            }
+
+            ul li a,
+            ol li a {
+                margin-right: 1rem;
+                text-decoration: none;
+                color: var(--texto);
+            }
+
+            figure {
+                width: 80%;
+                margin: 10% auto;
+            }
+
+            @keyframes amigo {
+                0% {
+                    fill: #111184;
+                    transform: rotate(359deg);
+                    transform-origin: center;
+                }
+                100% {
+                    fill: #fa003f;
+                    transform-origin: center;
+                }
+            }
+
+            figure svg use[href="#arrowup"] {
+                animation: amigo 2s infinite alternate;
+            }
+            figure svg use[href="#arrowdown"] {
+                animation: amigo 4s infinite alternate;
+            }
+
+            /* Móvil: se muestra #first, se oculta #second */
+            #first {
+                display: block;
+            }
+
+            #second {
+                display: none;
+            }
+
+            /* Pantallas desde 600px: se oculta #first, se muestra #second */
+            @media screen and (min-width: 600px) {
+                #first {
+                    display: none;
+                }
+
+                #second {
+                    display: block;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+        <svg style="display: none">
+            <symbol id="arrowup" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="16" height="16">
+                <path d="M74.11,56.46,59.59,41.94V88.19H40.53V41.82L25.89,56.46V35.92L50,11.81,74.11,35.92Z"></path>
+            </symbol>
+
+            <symbol id="arrowdown" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="16" height="16">
+                <path d="M74.11,43.54V64.08L50,88.19,25.89,64.08V43.54L40.41,58.06V11.81H59.47V58.18Z"></path>
+            </symbol>
+        </svg>
+
+        <div class="contenedor">
+            <h1>Hola mundo</h1>
+            <ul id="estudiantes"></ul>
+            <figure id="second">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 25">
+                    <use href="#arrowup" />
+                    <use href="#arrowdown" x="25" />
+                </svg>
+            </figure>
+            <figure id="first">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 25 50">
+                    <use href="#arrowup" />
+                    <use href="#arrowdown" y="25" />
+                </svg>
+            </figure>
+        </div>
+
+        <script>
+            const URL = "https://raw.githubusercontent.com/profesorfaco/opr/refs/heads/main/clase-07/registros.json";
+            fetch(URL)
+                .then((respuesta) => {
+                    if (!respuesta.ok) {
+                        throw new Error("Error HTTP: " + respuesta.status);
+                    }
+                    return respuesta.json();
+                })
+
+                .then((datos) => {
+                    var trabajo = datos;
+                    console.log("Datos recibidos:", datos);
+                    const donde = document.getElementById("estudiantes");
+
+                    //simple e inseguro
+                    trabajo.forEach((x) => {
+                        var cuantos = [];
+                        if (x.uno != "") {
+                            cuantos.push(x.uno);
+                        }
+                        if (x.dos != "") {
+                            cuantos.push(x.dos);
+                        }
+                        if (x.tres != "") {
+                            cuantos.push(x.tres);
+                        }
+                        if (x.cuatro != "") {
+                            cuantos.push(x.cuatro);
+                        }
+                        if (x.seis != "") {
+                            cuantos.push(x.seis);
+                        }
+                        if (x.siete != "") {
+                            cuantos.push(x.siete);
+                        }
+
+                        donde.innerHTML += `<li><a href="${x.cuenta}">${x.nombre}</a> ${arrows(cuantos)}</li>`;
+                    });
+
+                    function arrows(n) {
+                        var armado = "";
+                        n.forEach((e) => {
+                            if (e[1]) {
+                                armado += `<a href="${e[0]}" target="_blank">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+                                    <use href="#arrowup" fill="#111184"></use></svg>
+                                </a>`;
+                            } else {
+                                armado += `<a href="${e[0]}" target="_blank">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+                                    <use href="#arrowdown" fill="#fa003f"></use>
+                                    </svg>
+                                </a>`;
+                            }
+                        });
+                        return armado;
+                    }
+                })
+
+                .catch((error) => {
+                    console.error("Algo salió mal:", error);
+                });
+        </script>
+    </body>
+</html>
